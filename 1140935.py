@@ -12,21 +12,28 @@ def scrape_mu_history():
 
     response = requests.get(url, headers=headers)
 
+    print("抓取到的資料開頭為:", response.text[:50])
+
     df = pd.read_csv(io.StringIO(response.text))
-    df['Date'] = pd.to_datetime(df['Date'])
-    df = df.sort_values('Date') 
-    df.set_index('Date', inplace=True)
+    df.columns = [c.strip().capitalize() for c in df.columns]
 
-    print(df.head())
+    if 'Date' in df.columns:
+        df['Date'] = pd.to_datetime(df['Date'])
+        df = df.sort_values('Date') 
+        df.set_index('Date', inplace=True)
 
-    plt.figure(figsize=(12, 6))
-    plt.plot(df['Close'], label='MU Close Price', color='red')
-    plt.title("Micron Technology (MU) Long-term Trend (Scraped from Stooq)")
-    plt.xlabel("Year")
-    plt.ylabel("Price (USD)")
-    plt.grid(True)
-    plt.legend()
-    plt.show()
+        print(df.head())
+
+        plt.figure(figsize=(12, 6))
+        plt.plot(df['Close'], label='MU Close Price', color='red')
+        plt.title("Micron Technology (MU) Long-term Trend (Scraped from Stooq)")
+        plt.xlabel("Year")
+        plt.ylabel("Price (USD)")
+        plt.grid(True)
+        plt.legend()
+        plt.show()
+    else:
+        print("錯誤")
 
 # 執行
 scrape_mu_history()
