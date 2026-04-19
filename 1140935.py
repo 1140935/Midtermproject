@@ -1,24 +1,18 @@
 import requests
 import pandas as pd
-import mplfinance as mpf
+import matplotlib.pyplot as plt
 
 import io
 
 def scrape_mu_history():
-
-    url = "https://www.investing.com/stock-market/us-stocks-historical-data" 
-    
     
     ticker = "MU.US" 
-    headers = {'User-Agent': 'Mozilla/5.0'}
-    stooq_url = f"https://stooq.com/q/d/l/?s={ticker}&i=d"
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'}
+    url = f"https://query1.finance.yahoo.com/v7/finance/download/{ticker}?period1=0&period2=9999999999&interval=1d&events=history"
 
-    print(f"正在從 Stooq 爬取 {ticker} 的歷史資料...")
-
-    response = requests.get(stooq_url, headers=headers)
+    response = requests.get(url, headers=headers)
 
     df = pd.read_csv(io.StringIO(response.text))
-        
     df['Date'] = pd.to_datetime(df['Date'])
     df = df.sort_values('Date') 
     df.set_index('Date', inplace=True)
