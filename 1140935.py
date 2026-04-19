@@ -1,24 +1,23 @@
 import yfinance as yf
-import matplotlib.pyplot as plt
+import mplfinance as mpf
 
 
 def scrape_mu_history():
     
     ticker = "MU" 
 
-    df = yf.download(ticker,period="max")
-    df.sort_index()
+    df = yf.download(ticker,period="6mo")
+    df.columns = [col[0] if isinstance(col, tuple) else col for col in df.columns]
+    df = df.sort_index()
 
     print(df.head())
 
-    plt.figure(figsize=(12, 6))
-    plt.plot(df['Close'], label='MU Close Price', color='red')
-    plt.title("Micron Technology (MU) Long-term Trend (Scraped from Stooq)")
-    plt.xlabel("Year")
-    plt.ylabel("Price (USD)")
-    plt.grid(True)
-    plt.legend()
-    plt.show()
+    mpf.plot(df, type='candle', style='charles', 
+             title=f'\n{ticker} Candlestick Chart',
+             ylabel='Price (USD)',
+             volume=True, 
+             mav=(5, 20),
+             figsize=(12, 8))
 
 # 執行
 scrape_mu_history()
